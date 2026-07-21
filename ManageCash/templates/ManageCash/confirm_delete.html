@@ -1,0 +1,19 @@
+{% extends 'ManageCash/base.html' %}
+{% block title %}Confirm Delete{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-3">Delete {{ type_label }}?</h4>
+                <p>Are you sure you want to delete this {{ type_label }} of <strong>{{ object.amount }}</strong> dated {{ object.datetime }}? This action cannot be undone.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, delete</button>
+                    <a href="{% url 'ManageCash:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

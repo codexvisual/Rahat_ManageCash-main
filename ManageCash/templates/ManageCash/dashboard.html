@@ -1,0 +1,91 @@
+{% extends 'ManageCash/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Cash Management Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Total Cash Added</h6>
+                <h3 class="balance-positive">+{{ cash_total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Total Expenses</h6>
+                <h3 class="balance-negative">-{{ expense_total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Balance</h6>
+                <h3 class="{% if balance >= 0 %}balance-positive{% else %}balance-negative{% endif %}">{{ balance }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'ManageCash:add_cash' %}" class="btn btn-success">+ Add Cash</a>
+    <a href="{% url 'ManageCash:add_expense' %}" class="btn btn-danger">+ Add Expense</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Recent Transactions</h5>
+        {% if recent %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Date/Time</th>
+                        <th>Description / Source</th>
+                        <th>Amount</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent %}
+                    <tr>
+                        <td>
+                            {% if item.type == 'Income' %}
+                                <span class="badge bg-success">Income</span>
+                            {% else %}
+                                <span class="badge bg-danger">Expense</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.datetime }}</td>
+                        <td>
+                            {% if item.type == 'Income' %}
+                                {{ item.obj.source }}{% if item.obj.description %} — {{ item.obj.description }}{% endif %}
+                            {% else %}
+                                {{ item.obj.description }}
+                            {% endif %}
+                        </td>
+                        <td>{% if item.type == 'Income' %}+{% else %}-{% endif %}{{ item.obj.amount }}</td>
+                        <td class="text-end">
+                            {% if item.type == 'Income' %}
+                                <a href="{% url 'ManageCash:edit_cash' item.obj.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="{% url 'ManageCash:delete_cash' item.obj.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                            {% else %}
+                                <a href="{% url 'ManageCash:edit_expense' item.obj.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="{% url 'ManageCash:delete_expense' item.obj.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No transactions yet. Add your first cash or expense entry above.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
